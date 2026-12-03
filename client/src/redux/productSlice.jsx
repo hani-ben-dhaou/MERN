@@ -1,112 +1,88 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
-import axios from "axios";
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import api, { getErrorMessage } from "../api";
 
-export const getproducts=createAsyncThunk("product/get" , async()=>{
-    try{
-        let result=await axios.get("http://localhost:5000/product");
-        return result
-
-    } catch (error) {
-        console.log(error)
-
-    }
+export const getproducts = createAsyncThunk("product/get", async (params = {}, { rejectWithValue }) => {
+  try {
+    const result = await api.get("/product", { params });
+    return result.data;
+  } catch (error) {
+    return rejectWithValue(getErrorMessage(error));
+  }
 });
 
-export const addproduct=createAsyncThunk("product/add" , async(newproduct)=>{
-    try{
-        let result=await axios.post("http://localhost:5000/product/add", newproduct);
-        return result
-
-    } catch (error) {
-        console.log(error)
-
-    }
+export const addproduct = createAsyncThunk("product/add", async (newproduct, { rejectWithValue }) => {
+  try {
+    const result = await api.post("/product", newproduct);
+    return result.data;
+  } catch (error) {
+    return rejectWithValue(getErrorMessage(error));
+  }
 });
 
-export const deleteproduct=createAsyncThunk("product/delete" , async(id)=>{
-    try{
-        let result=await axios.delete(`http://localhost:5000/product/${id}`);
-        return result
-
-    } catch (error) {
-        console.log(error)
-
-    }
-});
-export const editproduct=createAsyncThunk("product/edit" , async({id,edited})=>{
-    try{
-        let result=await axios.put(`http://localhost:5000/product/${id}`, edited);
-        return result
-
-    } catch (error) {
-        console.log(error)
-
-    }
+export const deleteproduct = createAsyncThunk("product/delete", async (id, { rejectWithValue }) => {
+  try {
+    const result = await api.delete(`/product/${id}`);
+    return result.data;
+  } catch (error) {
+    return rejectWithValue(getErrorMessage(error));
+  }
 });
 
-
-
-
-
+export const editproduct = createAsyncThunk(
+  "product/edit",
+  async ({ id, edited }, { rejectWithValue }) => {
+    try {
+      const result = await api.put(`/product/${id}`, edited);
+      return result.data;
+    } catch (error) {
+      return rejectWithValue(getErrorMessage(error));
+    }
+  }
+);
 
 const initialState = {
-  productlist:[],
-  status:null
-}
+  productlist: [],
+  status: "idle",
+  error: null,
+};
 
-export const productSlice = createSlice({
-  name: 'product',
+const productSlice = createSlice({
+  name: "product",
   initialState,
-  reducers: {
-  },
-
+  reducers: {},
   extraReducers: (builder) => {
     builder
-    //Get
       .addCase(getproducts.pending, (state) => {
         state.status = "pending";
+        state.error = null;
       })
       .addCase(getproducts.fulfilled, (state, action) => {
         state.status = "success";
-        state.productlist = action.payload.data.products;
+        state.productlist = action.payload.products;
       })
-      .addCase(getproducts.rejected, (state) => {
+      .addCase(getproducts.rejected, (state, action) => {
         state.status = "fail";
+        state.error = action.payload;
       })
-     .addCase(addproduct.pending, (state) => {
-        state.status = "pending";
+      .addCase(addproduct.fulfilled, (state) => {
+        state.error = null;
       })
-      .addCase(addproduct.fulfilled, (state, action) => {
-        state.status = "success";
-    
+      .addCase(addproduct.rejected, (state, action) => {
+        state.error = action.payload;
       })
-      .addCase(addproduct.rejected, (state) => {
-        state.status = "fail";
+      .addCase(editproduct.fulfilled, (state) => {
+        state.error = null;
       })
-          .addCase(deleteproduct.pending, (state) => {
-        state.status = "pending";
+      .addCase(editproduct.rejected, (state, action) => {
+        state.error = action.payload;
       })
-      .addCase(deleteproduct.fulfilled, (state, action) => {
-        state.status = "success";
-    
+      .addCase(deleteproduct.fulfilled, (state) => {
+        state.error = null;
       })
-      .addCase(deleteproduct.rejected, (state) => {
-        state.status = "fail";
-      })
-     .addCase(editproduct.pending, (state) => {
-        state.status = "pending";
-      })
-      .addCase(editproduct.fulfilled, (state, action) => {
-        state.status = "success";
-    
-      })
-      .addCase(editproduct.rejected, (state) => {
-        state.status = "fail";
-      })
+      .addCase(deleteproduct.rejected, (state, action) => {
+        state.error = action.payload;
+      });
   },
-})
+});
 
-// Action creators are generated for each case reducer function
-
-
-export default productSlice.reducer
+export default productSlice.reducer;

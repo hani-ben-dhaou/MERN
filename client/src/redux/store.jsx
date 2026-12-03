@@ -1,11 +1,14 @@
 import { configureStore } from "@reduxjs/toolkit";
-import userSlice  from "./userSlice";
-import productSlice  from "./productSlice";
-
+import authSlice from "./authSlice";
+import productSlice from "./productSlice";
+import categorySlice from "./categorySlice";
+import supplierSlice from "./supplierSlice";
 
 export const store = configureStore({
   reducer: {
-     user:userSlice,
-     product:productSlice
-  }
-  });
+    auth: authSlice,
+    product: productSlice,
+    category: categorySlice,
+    supplier: supplierSlice,
+  },
+});

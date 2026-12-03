@@ -1,18 +1,21 @@
 {
-  "name": "mern",
+  "name": "gestimag",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Mini projet MERN de gestion de magasin (produits, catégories, fournisseurs)",
+  "main": "server.js",
   "scripts": {
     "back": "nodemon server.js",
     "front": "cd client && npm run dev",
-    "start": "concurrently \"npm run back\" \"npm run front\""
+    "start": "concurrently \"npm run back\" \"npm run front\"",
+    "seed": "node seed.js"
   },
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "concurrently": "^10.0.7",
     "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "mongoose": "^9.12.3",
     "nodemon": "^3.1.14"
